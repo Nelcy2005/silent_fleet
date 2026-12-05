@@ -1,37 +1,115 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Silent Fleet: prevent inverter problems</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px;color:#1d2433;background:#fff}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
-.s{overflow-x:auto}select{padding:6px;margin-bottom:8px}.bar{background:#2563eb;height:10px;border-radius:3px}
-body{line-height:1.5}h1,h2{color:#12356b}th{background:#eef3fb}select,input{padding:5px;border:1px solid #bbc;border-radius:5px}#pick{background:#fff7e0;border-left:4px solid #f59e0b;padding:12px}</style></head><body>
-<h1>The Silent Fleet</h1>
-<p>Hackathon demo. Suryavolt and its customers are fictional.</p>
-<p><a href="part4.html"><b>So what should I buy? Open the calculator</b></a></p>
-<h2>How to avoid these issues</h2>
-<div class="s"><table id="tips"></table></div>
-<h2>Area grid stress</h2>
-<div class="s"><table id="areas"></table></div>
-<h2>Household call list</h2>
-<select id="tier" aria-label="Filter by call tier"></select>
-<div class="s"><table id="homes"></table></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Silent Fleet · Suryavolt Power Systems</title>
+<meta name="description" content="54 home inverters, 12 months of 5-minute readings: who to call, where to sell what, and what to buy.">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><div class="wrap"><b>⚡ The Silent Fleet</b><a href="#calls">Who to call</a><a href="#areas">Areas</a><a href="#tips">How to avoid</a><a href="#left">Limits</a><a class="btn" href="part4.html" style="padding:6px 14px;font-size:.85rem">Buy tool →</a></div></nav>
+
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Suryavolt Power Systems · May 2025 – Apr 2026</div>
+<h1>54 boxes.<br>One year of quiet.</h1>
+<p class="lead">Every home battery box writes a health note every 5 minutes. We read 5.6 million of them to find out who needs a call, where to sell what, and what a customer should honestly buy.</p>
+<svg class="pulse" viewBox="0 0 800 90" preserveAspectRatio="none" aria-label="A health signal that drops to zero during a power cut">
+<path d="M0 55 L60 55 L75 20 L90 70 L105 55 L190 55 L205 18 L220 72 L235 55 L320 55 L335 22 L350 68 L365 55 L400 55"/>
+<path class="gap" d="M400 55 L400 82 L560 82 L560 55"/>
+<path d="M560 55 L600 55 L615 20 L630 70 L645 55 L730 55 L745 20 L760 70 L775 55 L800 55"/></svg>
+<div class="legend">▬ normal note &nbsp; <span style="color:var(--red)">┄ power cut: the box runs on its battery</span></div>
+<details style="margin-top:22px"><summary>New here? How to read this page</summary><p>A <b>home battery box</b> stores electricity for power cuts. Our job is to spot boxes in trouble <i>before</i> they fail. <b>Urgent</b> = something is failing now. <b>This week</b> = fix soon. <b>Sales later</b> = healthy and a good solar lead. <b>Healthy</b> = no call. <b>Stress score</b> = how rough the power grid is in an area (0 calm, 100 worst). Click anything that looks clickable.</p></details>
+</div></header>
+
+<section id="tiers"><div class="wrap">
+<div class="eyebrow">The answer in four numbers · click one to see the homes</div><h2 id="headline">Loading…</h2>
+<div class="grid g4" style="margin-top:22px" id="stats"></div></div></section>
+
+<section id="calls"><div class="wrap">
+<div class="eyebrow">Part 2 · Who to call</div><h2>Find any home</h2>
+<p class="lead">Search a unit or area, then filter by urgency or problem. Overload fix comes before any solar sales talk.</p>
+<input id="q" type="search" placeholder="Search: SV-0018, Peenya, Whitefield…" style="margin-top:18px">
+<div class="chips" id="tierchips"></div><div class="chips" id="probchips"></div>
+<p class="help" id="count"></p>
+<div class="grid g2" id="homes"></div>
+<p class="note">Overload = measured load above the inverter rating, not only the E01 fault code. 40+ hours = urgent, 5–40 hours = this week.</p>
+</div></section>
+
+<section id="areas"><div class="wrap">
+<div class="eyebrow">Part 3 · Bengaluru is not one market · click an area</div><h2>Outage hours per home, per year</h2>
+<p class="lead">Bar = outage hours. Colour = grid stress score (0–100).</p>
+<div class="bars" id="bars"></div><div class="detail" id="detail"></div>
+<details><summary>Full table: what to sell where</summary><div class="scroll"><table><thead><tr><th>Area</th><th>Homes</th><th>Stress</th><th>Sell first (check each home)</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<p class="note">Stress = 100 × (0.45 outage hours + 0.30 outage events + 0.25 brownout hours), each scaled 0–1. Only 3 to 7 homes per area: a signal, not proof.</p>
+</div></section>
+
+<section id="tips"><div class="wrap">
+<div class="eyebrow">For customers</div><h2>How to avoid these problems</h2>
+<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Problem</th><th>Homes</th><th>How to avoid it</th></tr></thead><tbody id="tipt"></tbody></table></div>
+</div></section>
+
+<section><div class="wrap"><div class="cta">
+<div class="eyebrow">Part 4 · The showroom tool</div><h2>“So what should I buy?”</h2>
+<p style="max-width:52ch;margin:0 auto 22px;opacity:.85">Bill, budget and roof in. Rupees and months out. “Buy nothing new” is always on the table.</p>
+<a class="btn" href="part4.html">Open the buy tool →</a></div></div></section>
+
+<section id="left"><div class="wrap">
+<div class="eyebrow">Honesty box</div><h2>What we left out, and why</h2>
+<div class="grid g2" style="margin-top:20px" id="left-grid"></div></div></section>
+
+<footer><div class="wrap">Hackathon demo. Suryavolt and its customers are fictional. Tariff: BESCOM FY 2026-27 ₹5.80/unit + ₹150/kW/month. Export: KERC order, 25 Aug 2026. Subsidy: PM Surya Ghar (pmsuryaghar.gov.in).</div></footer>
+
 <script>
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const table=(id,head,rows)=>document.getElementById(id).innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
-const tips=[['SOLAR CURTAILMENT','Solar likely wasted','Match battery size and daytime use to the panel size, or ask about export.'],
-['CHRONIC OVERLOAD','Overload','Do not run heavy appliances (AC, geyser, motor) together on backup. Move them off the backup circuit or size the inverter to the peak load.'],
-['BACKUP EXHAUSTION','Battery runs out','Switch off non-essential loads during cuts, or size the battery to the longest usual outage.'],
-['CELL IMBALANCE','Cell imbalance','Book a battery management system check early, before the warranty ends.'],
-['RAPID SOH DECAY','Fast battery ageing','Review battery size and daily cycling; keep the battery cool and ventilated.'],
-['SOLAR IDLE','Panels not producing','After installation, check the source priority setting and panel wiring, then watch the app for the first week.']];
+const $=i=>document.getElementById(i);
+const TIERS=[['P1','Urgent','var(--red)','Something is failing or overloaded now.'],['P2','This week','var(--amber)','Fix soon: idle panels, backup running empty.'],['P3','Sales later','var(--blue)','Healthy, but a good solar lead.'],['HE','Healthy','var(--green)','No call needed.']];
+const tierOf=t=>TIERS.find(x=>t.toUpperCase().startsWith(x[0]))||TIERS[3];
+const PROBS=[['CELL IMBALANCE','Battery cells uneven','Book a battery management system check early, before the warranty ends.'],
+['OVERLOAD','Overload','Do not run heavy appliances (AC, geyser, motor) together on backup. Move them off the backup circuit or size the inverter to the peak load.'],
+['RAPID SOH DECAY','Battery ageing fast','Review battery size and daily cycling; keep the battery cool and ventilated.'],
+['BACKUP EXHAUSTION','Backup runs out','Switch off non-essential loads during cuts, or size the battery to the longest usual outage.'],
+['SOLAR IDLE','Panels not working','After installation, check the source priority setting and panel wiring, then watch the app for the first week.'],
+['SOLAR CURTAILMENT','Solar likely wasted','Match battery size and daytime use to the panel size, or ask about export.']];
+const probOf=s=>PROBS.find(p=>s.toUpperCase().includes(p[0]));
+const col=s=>s>=60?'var(--red)':s>=25?'var(--amber)':'var(--blue)';
+let H=[],A=[],ft='ALL',fp='ALL';
+
+function renderHomes(){
+ const q=$('q').value.trim().toLowerCase();
+ const L=H.filter(h=>(ft==='ALL'||tierOf(h.call_tier)[0]===ft)&&(fp==='ALL'||h.diagnosed_issues.toUpperCase().includes(fp))&&(!q||(h.device_id+' '+h.area+' '+h.model).toLowerCase().includes(q)))
+  .sort((a,b)=>TIERS.findIndex(x=>x===tierOf(a.call_tier))-TIERS.findIndex(x=>x===tierOf(b.call_tier))||a.device_id.localeCompare(b.device_id));
+ $('count').textContent=L.length+' of '+H.length+' homes';
+ $('homes').innerHTML=L.map(h=>{const t=tierOf(h.call_tier),issues=h.diagnosed_issues.split(' | ');
+  return `<div class="card home" style="--c:${t[2]}"><h3><span class="mono">${esc(h.device_id)}</span><span class="tag" style="--c:${t[2]}">${t[1]}</span></h3>
+  <div style="color:var(--mut);font-size:.9rem">${esc(h.area)} · ${esc(h.model)}</div>
+  <ul>${issues.map(i=>{const p=probOf(i);return `<li>${p?'<b>'+p[1]+'.</b> ':''}<span class="mono" style="font-size:.78rem;color:var(--mut)">${esc(i)}</span></li>`}).join('')}</ul>
+  ${h.recommended_script&&h.recommended_script!=='No call needed'?`<div class="do"><b>Say / do:</b> ${esc(h.recommended_script)}</div>`:''}
+  <a class="btn alt" href="part4.html?unit=${encodeURIComponent(h.device_id)}">What should they buy? →</a></div>`}).join('')||'<p>No homes match.</p>';
+}
+function chips(id,items,get,set){
+ $(id).innerHTML=items.map(([k,l])=>`<button class="pill${get()===k?' on':''}" data-k="${k}">${l}</button>`).join('');
+ $(id).onclick=e=>{const k=e.target.dataset.k;if(!k)return;set(k);buildChips();renderHomes()};
+}
+function buildChips(){
+ chips('tierchips',[['ALL','All tiers'],...TIERS.map(t=>[t[0],t[1]])],()=>ft,k=>ft=k);
+ chips('probchips',[['ALL','Any problem'],...PROBS.map(p=>[p[0],p[1]])],()=>fp,k=>fp=k);
+}
+function showArea(i){
+ const a=A[i];document.querySelectorAll('.row').forEach((r,x)=>r.classList.toggle('on',x===i));
+ $('detail').innerHTML=`<h3>${esc(a.area)} <span class="tag" style="--c:${col(a.grid_stress_score)}">stress ${a.grid_stress_score}</span></h3>
+ <div class="kv"><div><b>${a.avg_outage_hrs_yr}</b><small>outage hours / year</small></div><div><b>${Math.round(a.avg_outage_events_yr)}</b><small>power cuts / year</small></div><div><b>${a.avg_outage_mins}</b><small>minutes per cut (avg)</small></div><div><b>${Math.round(a.max_outage_mins/6)/10} h</b><small>longest cut recorded</small></div><div><b>${a.avg_brownout_hrs_yr}</b><small>brownout hours / year</small></div><div><b>${a.units}</b><small>homes sampled</small></div></div>
+ <p style="margin:0"><b>Sell first:</b> ${esc(a.recommended_focus)} <span style="color:var(--mut)">(check each home first)</span></p>`;
+}
 fetch('fleet_summary.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
-const h=d.households;
-table('tips',['Problem','Homes affected','How to avoid it'],tips.map(([k,n,t])=>[n,h.filter(x=>x.diagnosed_issues.includes(k)).length,t]));
-table('areas',['Area','Outage hours per year','Stress score (0-100)','What to sell (check each home first)',''],d.areas.map(a=>[esc(a.area),a.avg_outage_hrs_yr,a.grid_stress_score,esc(a.recommended_focus),`<div class="bar" style="width:${a.grid_stress_score*1.5}px"></div>`]));
-const s=document.getElementById('tier');
-s.innerHTML=['All',...new Set(h.map(x=>x.call_tier))].map(t=>`<option>${esc(t)}</option>`).join('');
-const draw=()=>table('homes',['Unit','Area','Tier','Issues','Action'],h.filter(x=>s.value==='All'||x.call_tier===s.value).map(x=>[x.device_id,x.area,x.call_tier,x.diagnosed_issues,x.recommended_script].map(esc)));
-s.onchange=draw;draw();
-}).catch(e=>document.body.insertAdjacentHTML('afterbegin','<p><b>Could not load fleet_summary.json ('+esc(e.message)+'). Keep it in the same folder and open this page through GitHub Pages.</b></p>'));
+ H=d.households;A=[...d.areas].sort((a,b)=>b.avg_outage_hrs_yr-a.avg_outage_hrs_yr);
+ const n=k=>H.filter(h=>tierOf(h.call_tier)[0]===k).length;
+ $('headline').textContent=(n('P1')+n('P2'))+' calls this week. '+n('HE')+' homes are fine.';
+ $('stats').innerHTML=TIERS.map(t=>`<div class="card stat" style="--c:${t[2]}" data-k="${t[0]}"><div class="num">${n(t[0])}</div><h3>${t[1]}</h3><p>${t[3]}</p></div>`).join('');
+ $('stats').onclick=e=>{const c=e.target.closest('.stat');if(!c)return;ft=c.dataset.k;buildChips();renderHomes();$('calls').scrollIntoView()};
+ buildChips();$('q').oninput=renderHomes;renderHomes();
+ const mx=A[0].avg_outage_hrs_yr;
+ $('bars').innerHTML=A.map((a,i)=>`<button class="row" onclick="showArea(${i})"><div class="rg"><div>${esc(a.area.replace(' Industrial Area',''))}</div><div class="track"><div class="fill" data-w="${a.avg_outage_hrs_yr/mx*100}" style="--c:${col(a.grid_stress_score)}"></div><span>${a.avg_outage_hrs_yr} h · stress ${a.grid_stress_score}</span></div></div></button>`).join('');
+ showArea(0);
+ $('rows').innerHTML=[...A].sort((a,b)=>b.grid_stress_score-a.grid_stress_score).map(a=>`<tr><td><b>${esc(a.area)}</b></td><td class="mono">${a.units}</td><td><span class="tag" style="--c:${col(a.grid_stress_score)}">${a.grid_stress_score}</span></td><td>${esc(a.recommended_focus)}</td></tr>`).join('');
+ $('tipt').innerHTML=PROBS.map(p=>`<tr><td><b>${p[1]}</b></td><td class="mono">${H.filter(h=>h.diagnosed_issues.toUpperCase().includes(p[0])).length}</td><td>${p[2]}</td></tr>`).join('');
+ const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');io.disconnect()}}));io.observe($('bars'));
+}).catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="padding:16px"><b>Could not load fleet_summary.json ('+esc(e.message)+'). Keep it in the same folder and open this page through GitHub Pages.</b></p>'));
+const LEFT=[["Missing readings not studied","A silent box may hide a power cut."],["240 rows dated year 2000 (SV-0054) removed","Some of that home’s history is lost."],["Only 54 homes, 3 to 7 per area","Area ranking is a signal, not proof."],["Warning limits chosen by us","Not tested against real failures; some calls may be false alarms or missed."],["Solar waste in SV-0004, 0013, 0019 is inferred","Verify on site."],["No real bills, roof survey or sanctioned load","Ask the customer before quoting."],["Solar 1,350 units per kWp a year; 80% self-use for hybrid","Savings can be lower."],["No battery losses, wear, wiring cost, tax or surcharges","Backup and payback look better than real life."]];
+$('left-grid').innerHTML=LEFT.map(l=>`<div class="card"><h3>${l[0]}</h3><p style="margin:0;color:var(--mut)">${l[1]}</p></div>`).join('');
 </script></body></html>

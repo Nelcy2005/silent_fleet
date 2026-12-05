@@ -1,20 +1,33 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>So what should I buy?</title>
-<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px;background:#fff;color:#1d2433}label{display:inline-block;margin:0 12px 8px 0}input[type=number]{width:90px;padding:4px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.s{overflow-x:auto}body{line-height:1.5}h1,h2{color:#12356b}th{background:#eef3fb}select,input{padding:5px;border:1px solid #bbc;border-radius:5px}#pick{background:#fff7e0;border-left:4px solid #f59e0b;padding:12px}</style></head><body>
-<p><a href="index.html">Back to fleet view</a></p><h1>So what should I buy?</h1>
-<div id="f">
-<label>Household <select id="id"></select></label><label>Area <select id="area"></select></label><label>Monthly bill ₹ <input id="bill" type="number" min="0"></label><label>Sanctioned load kW <input id="kw" type="number" value="3" min="1"></label><label>Budget ₹ <input id="budget" type="number" value="100000" min="0"></label><label>Roof space for panels, kWp <input id="roof" type="number" value="3" min="0"></label><label>Export rate ₹/unit <input id="exp" type="number" placeholder="auto" min="0" step="0.1"></label><br>
-<label><input id="res" type="checkbox" checked> Residential connection (subsidy)</label><label><input id="gj" type="checkbox"> Gets Gruha Jyothi</label>
-<p><b>Never switch off:</b> <span id="apps"></span></p></div>
-<p id="local"></p><div id="now"></div><div class="s"><table id="out"></table></div><p id="pick"></p>
-<h2>Assumptions (confirm before quoting)</h2><ul>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So what should I buy? · Suryavolt</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><div class="wrap"><b>⚡ The Silent Fleet</b><a href="index.html">← Fleet view</a><a href="#adv">Results</a></div></nav>
+<header class="hero" style="padding:48px 0 10px"><div class="wrap"><div class="eyebrow">Part 4 · The showroom tool</div><h1 style="font-size:clamp(2rem,5vw,3.4rem)">So what should I buy?</h1>
+<p class="lead">Three quick steps. You get prices in rupees and payback in months. “Buy nothing new” is always shown, because sometimes that is the honest answer.</p></div></header>
+<main class="wrap" id="f">
+<div class="steps">
+<div class="card"><h3><i>1</i>Who is this?</h3>
+<label for="id">Pick a real home, or a new walk-in customer</label><select id="id"></select>
+<label for="area">Area</label><select id="area"></select><p class="help">For real homes the area is fixed. For a walk-in, choose where they live.</p></div>
+<div class="card"><h3><i>2</i>Money and roof</h3>
+<div class="two"><div><label for="bill">Monthly bill ₹</label><input id="bill" type="number" min="0"></div><div><label for="budget">Budget ₹</label><input id="budget" type="number" value="100000" min="0" step="5000"></div>
+<div><label for="kw">Sanctioned load kW</label><input id="kw" type="number" value="3" min="1"></div><div><label for="roof">Roof space kWp</label><input id="roof" type="number" value="3" min="0"></div></div>
+<label for="exp">Export rate ₹/unit (optional)</label><input id="exp" type="number" placeholder="auto from KERC order" min="0" step="0.1">
+<label class="chk" style="margin-top:12px"><input id="res" type="checkbox" checked> Home connection (PM Surya Ghar subsidy)</label>
+<label class="chk"><input id="gj" type="checkbox"> Gets Gruha Jyothi (free up to 200 units)</label></div>
+<div class="card"><h3><i>3</i>Never switch off</h3><div class="apps" id="apps"></div><p class="help">The battery is sized so these keep running in a power cut.</p></div></div>
+<div class="ctx" id="local"></div><p id="now"></p>
+<div class="advice" id="adv"><div class="eyebrow">Our advice</div><div id="pick" style="font-size:1.15rem"></div></div>
+<div class="opts" id="out"></div>
+<p class="help" style="margin-top:14px">Green bar = pays back fast, red = slow (scale: 8 years). 5-year result = savings over 60 months minus what you pay.</p>
+<details><summary>How were these numbers worked out? (assumptions: confirm before quoting)</summary><ul>
 <li>BESCOM LT-1 FY 2026-27: ₹5.80/unit plus ₹150/kW/month. Surcharges and tax excluded.</li>
-<li>Solar yield 1,350 units per kWp per year; hybrid: 80% used at home, 20% exported; grid-tie: units are netted off and only the surplus is sold. Export rate, if left blank: KERC order of 25 Aug 2026, ₹1.96 (up to 2 kW), ₹2.14 (up to 3 kW), ₹2.58 (above 3 kW) with subsidy, ₹3.89 without.</li>
-<li>Subsidy: ₹30,000/kW up to 2 kW, ₹18,000 for the third kW, maximum ₹78,000. Eligibility must be confirmed.</li>
+<li>Solar yield 1,350 units per kWp per year; hybrid: 80% used at home, 20% exported; grid-tie: units are netted off and only the surplus is sold. Export rate, if blank: KERC order of 25 Aug 2026, ₹1.96 (up to 2 kW), ₹2.14 (up to 3 kW), ₹2.58 (above 3 kW) with subsidy, ₹3.89 without.</li>
+<li>Subsidy: ₹30,000/kW up to 2 kW, ₹18,000 for the third kW, maximum ₹78,000. Homes only. Eligibility must be confirmed.</li>
 <li>Gruha Jyothi simplified: bill is zero at or below 200 units. A real entitlement may be lower.</li>
-<li>Appliance watts are typical estimates. Inverter sizing uses the larger of these and the home's 99th-percentile load; short spikes may be higher.</li>
+<li>Appliance watts are typical estimates. Inverter sizing uses the larger of these and the home’s 99th-percentile load; short spikes may be higher.</li>
 <li>Backup hours = usable battery energy ÷ load, with no losses, so real backup will be shorter.</li>
-<li>Prices from the Suryavolt catalogue. Extra wiring and old-battery resale are not included.</li></ul>
+<li>Prices from the Suryavolt catalogue. Extra wiring and old-battery resale are not included.</li></ul></details>
+</main><footer><div class="wrap">Hackathon demo. Suryavolt and its customers are fictional.</div></footer>
 <script>
 const APPS={'Fans (3)':210,'Lights':80,'Wi-Fi and TV':120,'Fridge':200,'Laptop':65,'1.5 ton inverter AC':1500};
 const $=i=>document.getElementById(i),R=5.8,money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
@@ -26,10 +39,10 @@ const bats={12:['BAT-TUB-200',1],24:['BAT-LFP-24-100',1],48:['BAT-LFP-48-100',1]
 const rate=(k,s,v)=>v!==''?+v:!s?3.89:k<=2?1.96:k<=3?2.14:2.58;
 const subsidy=k=>Math.min(78000,30000*Math.min(k,2)+18000*Math.max(0,Math.min(k,3)-2));
 function options(h,i){
- const units=Math.max(0,(i.bill-150*i.kw)/R),now=bill(units,i.kw,i.gj),issue=h.diagnosed_issues,O=[];
+ const units=Math.max(0,(i.bill-150*i.kw)/R),now=bill(units,i.kw,i.gj),issue=h.diagnosed_issues.toUpperCase(),O=[];
  const need=Math.max(i.apps,+h.p99_load_w||0),hrs=(kwh)=>i.apps&&kwh?(kwh*1000/i.apps).toFixed(1)+' h on your list':'-';
  const add=(name,cost,save,gets,fix)=>O.push({name,cost,save,gets,fix});
- add('Buy nothing new',0,0,'Backup '+hrs(usable(h))+'. '+(issue==='Operating normally'?'No fault found.':'Known problems remain.'),false);
+ add('Buy nothing new',0,0,'Backup '+hrs(usable(h))+'. '+(issue==='OPERATING NORMALLY'?'No fault found.':'Known problems remain.'),false);
  if(issue.includes('SOLAR IDLE')){const gain=Math.max(0,h.pv_capacity_wp*1.35-h.pv_kwh_yr)/12,u=Math.max(0,units-gain*.8);
   add('Settings and panel check visit',cat('SVC-CONFIG').price_inr,now-bill(u,i.kw,i.gj)+gain*.2*rate(h.pv_capacity_wp/1000,i.res,i.exp),'Best case, if panels return to full yield. Wiring repairs would cost extra.',true);}
  if(issue.includes('OVERLOAD'))add('Take heavy appliances off backup',0,0,'Avoids trips without buying. Those appliances stop during power cuts. An electrician may charge for rewiring.',true);
@@ -69,7 +82,7 @@ function walkIn(i){
  return {O,now,units};
 }
 function choose(h,O,budget){
- if(h.diagnosed_issues.includes('CELL IMBALANCE'))return 'First ask for a free warranty and battery check (confirm cover and cost). Buy nothing until it is done.';
+ if(h.diagnosed_issues.toUpperCase().includes('CELL IMBALANCE'))return 'First ask for a free warranty and battery check (confirm cover and cost). Buy nothing until it is done.';
  const ok=O.filter(o=>o.cost<=budget),fix=ok.filter(o=>o.fix).sort((a,b)=>a.cost-b.cost);
  if(fix.length)return 'Start with: <b>'+fix[0].name+'</b> ('+money(fix[0].cost)+').'+(fix.length>1?' Then review: '+fix.slice(1).map(o=>o.name).join('; ')+'.':'');
  const pay=ok.filter(o=>o.save>0&&o.cost/o.save<=96).sort((a,b)=>a.cost/a.save-b.cost/b.save);
@@ -78,13 +91,15 @@ function choose(h,O,budget){
 }
 function draw(){
  const w=$('id').value==='WALKIN',h=w?{model:'New customer',area:$('area').value,diagnosed_issues:'no device history',system_type:'new'}:H[$('id').value],i={bill:+$('bill').value,kw:+$('kw').value,budget:+$('budget').value,roof:+$('roof').value,exp:$('exp').value,res:$('res').checked,gj:$('gj').checked,apps:[...document.querySelectorAll('#apps input:checked')].reduce((s,e)=>s+ +e.value,0)};
- $('now').textContent=h.model+' in '+h.area+'. Found: '+h.diagnosed_issues+'. Estimated use: '+Math.round((i.bill-150*i.kw)/R)+' units a month.';
+ $('now').innerHTML='<b>'+h.model+'</b> in '+h.area+'. What the data found: <i>'+h.diagnosed_issues+'</i>. Estimated use: about <b>'+Math.round(Math.max(0,i.bill-150*i.kw)/R)+' units a month</b>.';
  if(h.system_type==='grid_tie_solar'){$('out').innerHTML='';$('pick').textContent='Grid-tie home with no battery: this tool does not size it. Ask an engineer.';return;}
  const {O}=w?walkIn(i):options(h,i);
  const a=D.areas.find(a=>a.area===h.area);
- $('local').textContent=a.area+': '+a.avg_outage_hrs_yr+' outage hours and '+Math.round(a.avg_outage_events_yr)+' cuts a year on average; longest recorded '+a.max_outage_mins+' minutes ('+a.units+' units sampled).';
- $('out').innerHTML='<tr><th>Option</th><th>You pay</th><th>Saves per month</th><th>Pays back in</th><th>5-year net</th><th>What you get</th></tr>'+O.map(o=>'<tr><td>'+o.name+(o.cost>i.budget?' (over budget)':'')+'</td><td>'+money(o.cost)+'</td><td>'+money(o.save)+'</td><td>'+(o.cost&&o.save>0?Math.ceil(o.cost/o.save)+(Math.ceil(o.cost/o.save)>1?' months':' month'):o.cost?'No bill saving':'-')+'</td><td>'+money(o.save*60-o.cost)+'</td><td>'+o.gets+'</td></tr>').join('');
- $('pick').innerHTML=choose(h,O,i.budget);
+ $('local').innerHTML='<b>Power cuts in '+a.area+':</b> '+a.avg_outage_hrs_yr+' outage hours and '+Math.round(a.avg_outage_events_yr)+' cuts a year on average; longest recorded '+Math.round(a.max_outage_mins/6)/10+' hours ('+a.units+' homes sampled).';
+ const pk=choose(h,O,i.budget);
+ $('out').innerHTML=O.map((o,x)=>{const m=o.cost&&o.save>0?Math.ceil(o.cost/o.save):0,net=o.save*60-o.cost,over=o.cost>i.budget,best=pk.includes('<b>'+o.name+'</b>'),zero=!o.cost&&!o.save&&x===0,c=m<=36?'var(--green)':m<=72?'var(--amber)':'var(--red)';
+  return '<div class="card opt'+(best?' best':'')+(over?' over':'')+(zero?' zero':'')+'">'+(best?'<span class="badge">OUR PICK</span>':'')+(over?'<span class="badge o">OVER BUDGET</span>':'')+'<h3>'+o.name+'</h3><div class="price">'+money(o.cost)+'</div><dl><dt>Saves each month</dt><dd>'+money(o.save)+'</dd><dt>Pays back in</dt><dd>'+(m?m+(m>1?' months':' month'):o.cost?'no bill saving':'-')+'</dd><dt>5-year result</dt><dd class="'+(net>0?'pos':net<0?'neg':'')+'">'+(net>0?'+':'')+money(net)+'</dd></dl>'+(m?'<div class="pay" title="Payback vs 8 years"><i style="width:'+Math.min(100,m/96*100)+'%;--c:'+c+'"></i></div>':'')+'<p class="help" style="font-size:.88rem;margin-top:10px">'+o.gets+'</p></div>'}).join('');
+ $('pick').innerHTML=pk;
 }
 function preset(){const w=$('id').value==='WALKIN',h=H[$('id').value];$('area').disabled=!w;
  if(w){$('bill').value=4000;$('res').checked=true;draw();return;}
@@ -94,6 +109,6 @@ fetch('fleet_summary.json').then(r=>r.json()).then(d=>{D=d;H=Object.fromEntries(
  $('id').innerHTML='<option value="WALKIN">New walk-in customer</option>'+ids.map(k=>'<option>'+k+'</option>').join('');
  $('area').innerHTML=d.areas.map(a=>'<option>'+a.area+'</option>').join('');
  $('apps').innerHTML=Object.entries(APPS).map(([n,w],x)=>'<label><input type="checkbox" value="'+w+'"'+(x<3?' checked':'')+'> '+n+' ('+w+' W)</label>').join('');
- $('id').onchange=preset;$('f').oninput=e=>{if(e.target.id!=='id')draw()};$('id').value='WALKIN';preset();
+ $('id').onchange=preset;$('f').oninput=e=>{if(e.target.id!=='id')draw()};const u=new URLSearchParams(location.search).get('unit');$('id').value=u&&H[u]?u:'WALKIN';preset();
 }).catch(()=>$('now').textContent='Could not load fleet_summary.json. Open this page through GitHub Pages.');
 </script></body></html>
