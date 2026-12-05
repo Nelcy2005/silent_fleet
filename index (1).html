@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Silent Fleet: prevent inverter problems</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px;color:#1d2433;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+.s{overflow-x:auto}select{padding:6px;margin-bottom:8px}.bar{background:#2563eb;height:10px;border-radius:3px}
+body{line-height:1.5}h1,h2{color:#12356b}th{background:#eef3fb}select,input{padding:5px;border:1px solid #bbc;border-radius:5px}#pick{background:#fff7e0;border-left:4px solid #f59e0b;padding:12px}</style></head><body>
+<h1>The Silent Fleet</h1>
+<p>Hackathon demo. Suryavolt and its customers are fictional.</p>
+<p><a href="part4.html"><b>So what should I buy? Open the calculator</b></a></p>
+<h2>How to avoid these issues</h2>
+<div class="s"><table id="tips"></table></div>
+<h2>Area grid stress</h2>
+<div class="s"><table id="areas"></table></div>
+<h2>Household call list</h2>
+<select id="tier" aria-label="Filter by call tier"></select>
+<div class="s"><table id="homes"></table></div>
+<script>
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(id,head,rows)=>document.getElementById(id).innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const tips=[['SOLAR CURTAILMENT','Solar likely wasted','Match battery size and daytime use to the panel size, or ask about export.'],
+['CHRONIC OVERLOAD','Overload','Do not run heavy appliances (AC, geyser, motor) together on backup. Move them off the backup circuit or size the inverter to the peak load.'],
+['BACKUP EXHAUSTION','Battery runs out','Switch off non-essential loads during cuts, or size the battery to the longest usual outage.'],
+['CELL IMBALANCE','Cell imbalance','Book a battery management system check early, before the warranty ends.'],
+['RAPID SOH DECAY','Fast battery ageing','Review battery size and daily cycling; keep the battery cool and ventilated.'],
+['SOLAR IDLE','Panels not producing','After installation, check the source priority setting and panel wiring, then watch the app for the first week.']];
+fetch('fleet_summary.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+const h=d.households;
+table('tips',['Problem','Homes affected','How to avoid it'],tips.map(([k,n,t])=>[n,h.filter(x=>x.diagnosed_issues.includes(k)).length,t]));
+table('areas',['Area','Outage hours per year','Stress score (0-100)','What to sell (check each home first)',''],d.areas.map(a=>[esc(a.area),a.avg_outage_hrs_yr,a.grid_stress_score,esc(a.recommended_focus),`<div class="bar" style="width:${a.grid_stress_score*1.5}px"></div>`]));
+const s=document.getElementById('tier');
+s.innerHTML=['All',...new Set(h.map(x=>x.call_tier))].map(t=>`<option>${esc(t)}</option>`).join('');
+const draw=()=>table('homes',['Unit','Area','Tier','Issues','Action'],h.filter(x=>s.value==='All'||x.call_tier===s.value).map(x=>[x.device_id,x.area,x.call_tier,x.diagnosed_issues,x.recommended_script].map(esc)));
+s.onchange=draw;draw();
+}).catch(e=>document.body.insertAdjacentHTML('afterbegin','<p><b>Could not load fleet_summary.json ('+esc(e.message)+'). Keep it in the same folder and open this page through GitHub Pages.</b></p>'));
+</script></body></html>
