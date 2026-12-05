@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>So what should I buy?</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px;background:#fff;color:#1d2433}label{display:inline-block;margin:0 12px 8px 0}input[type=number]{width:90px;padding:4px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.s{overflow-x:auto}body{line-height:1.5}h1,h2{color:#12356b}th{background:#eef3fb}select,input{padding:5px;border:1px solid #bbc;border-radius:5px}#pick{background:#fff7e0;border-left:4px solid #f59e0b;padding:12px}</style></head><body>
+<p><a href="index.html">Back to fleet view</a></p><h1>So what should I buy?</h1>
+<div id="f">
+<label>Household <select id="id"></select></label><label>Area <select id="area"></select></label><label>Monthly bill ₹ <input id="bill" type="number" min="0"></label><label>Sanctioned load kW <input id="kw" type="number" value="3" min="1"></label><label>Budget ₹ <input id="budget" type="number" value="100000" min="0"></label><label>Roof space for panels, kWp <input id="roof" type="number" value="3" min="0"></label><label>Export rate ₹/unit <input id="exp" type="number" placeholder="auto" min="0" step="0.1"></label><br>
+<label><input id="res" type="checkbox" checked> Residential connection (subsidy)</label><label><input id="gj" type="checkbox"> Gets Gruha Jyothi</label>
+<p><b>Never switch off:</b> <span id="apps"></span></p></div>
+<p id="local"></p><div id="now"></div><div class="s"><table id="out"></table></div><p id="pick"></p>
+<h2>Assumptions (confirm before quoting)</h2><ul>
+<li>BESCOM LT-1 FY 2026-27: ₹5.80/unit plus ₹150/kW/month. Surcharges and tax excluded.</li>
+<li>Solar yield 1,350 units per kWp per year; hybrid: 80% used at home, 20% exported; grid-tie: units are netted off and only the surplus is sold. Export rate, if left blank: KERC order of 25 Aug 2026, ₹1.96 (up to 2 kW), ₹2.14 (up to 3 kW), ₹2.58 (above 3 kW) with subsidy, ₹3.89 without.</li>
+<li>Subsidy: ₹30,000/kW up to 2 kW, ₹18,000 for the third kW, maximum ₹78,000. Eligibility must be confirmed.</li>
+<li>Gruha Jyothi simplified: bill is zero at or below 200 units. A real entitlement may be lower.</li>
+<li>Appliance watts are typical estimates. Inverter sizing uses the larger of these and the home's 99th-percentile load; short spikes may be higher.</li>
+<li>Backup hours = usable battery energy ÷ load, with no losses, so real backup will be shorter.</li>
+<li>Prices from the Suryavolt catalogue. Extra wiring and old-battery resale are not included.</li></ul>
+<script>
+const APPS={'Fans (3)':210,'Lights':80,'Wi-Fi and TV':120,'Fridge':200,'Laptop':65,'1.5 ton inverter AC':1500};
+const $=i=>document.getElementById(i),R=5.8,money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+let D,H;
+const cat=s=>D.catalogue.find(c=>c.sku===s);
+const bill=(u,kw,gj)=>gj&&u<=200?0:u*R+150*kw;
+const usable=h=>h.battery_chemistry==='none'?0:h.battery_capacity_ah*h.system_voltage_v*(h.battery_chemistry==='lfp'?1.01:0.8)/1000;
+const bats={12:['BAT-TUB-200',1],24:['BAT-LFP-24-100',1],48:['BAT-LFP-48-100',1]};
+const rate=(k,s,v)=>v!==''?+v:!s?3.89:k<=2?1.96:k<=3?2.14:2.58;
+const subsidy=k=>Math.min(78000,30000*Math.min(k,2)+18000*Math.max(0,Math.min(k,3)-2));
+function options(h,i){
+ const units=Math.max(0,(i.bill-150*i.kw)/R),now=bill(units,i.kw,i.gj),issue=h.diagnosed_issues,O=[];
+ const need=Math.max(i.apps,+h.p99_load_w||0),hrs=(kwh)=>i.apps&&kwh?(kwh*1000/i.apps).toFixed(1)+' h on your list':'-';
+ const add=(name,cost,save,gets,fix)=>O.push({name,cost,save,gets,fix});
+ add('Buy nothing new',0,0,'Backup '+hrs(usable(h))+'. '+(issue==='Operating normally'?'No fault found.':'Known problems remain.'),false);
+ if(issue.includes('SOLAR IDLE')){const gain=Math.max(0,h.pv_capacity_wp*1.35-h.pv_kwh_yr)/12,u=Math.max(0,units-gain*.8);
+  add('Settings and panel check visit',cat('SVC-CONFIG').price_inr,now-bill(u,i.kw,i.gj)+gain*.2*rate(h.pv_capacity_wp/1000,i.res,i.exp),'Best case, if panels return to full yield. Wiring repairs would cost extra.',true);}
+ if(issue.includes('OVERLOAD'))add('Take heavy appliances off backup',0,0,'Avoids trips without buying. Those appliances stop during power cuts. An electrician may charge for rewiring.',true);
+ if(need>h.rated_w&&h.system_type!=='grid_tie_solar'){
+  const c=D.catalogue.filter(c=>c.category===h.system_type&&c.rated_w>=need).sort((a,b)=>a.price_inr-b.price_inr)[0];
+  if(c){const same=c.system_voltage_v===h.system_voltage_v,b=bats[c.system_voltage_v],extra=same?0:cat(b[0]).price_inr;
+   add('Larger inverter: '+c.product_name+(same?'':' plus new battery'),c.price_inr+extra,0,'Carries '+c.rated_w+' W (you need about '+Math.round(need)+' W).'+(h.peak_load_w>c.rated_w?' Recorded peak '+h.peak_load_w+' W is still higher.':''),true);}
+  else add('Site load survey',0,0,'No single inverter in this range covers '+Math.round(need)+' W.',true);}
+ const b=bats[h.system_voltage_v];
+ if(b){const c=cat(b[0]),n=h.system_voltage_v===12?b[1]:1;
+  if(c.usable_kwh*n>usable(h)*1.1)add('Bigger battery: '+c.product_name,c.price_inr*n,0,'Backup '+hrs(usable(h))+' becomes '+hrs(c.usable_kwh*n)+'.',issue.includes('BACKUP'));}
+ if(!h.pv_capacity_wp&&i.roof>=1){const k=Math.min(Math.floor(i.roof),Math.max(1,Math.round(units*12/1350)));
+  const c=D.catalogue.filter(c=>c.category==='solar_hybrid'&&c.rated_w>=need&&c.max_pv_wp>=k*1000).sort((a,b)=>a.price_inr-b.price_inr)[0];
+  if(c&&units){const extra=c.system_voltage_v===h.system_voltage_v?0:cat(bats[c.system_voltage_v][0]).price_inr;
+   const gen=k*1350/12,u=Math.max(0,units-gen*.8),sub=i.res?subsidy(k):0;
+   add(k+' kWp solar with '+c.product_name+(extra?' and new battery':''),c.price_inr+extra+k*cat('PV-KIT-1KW').price_inr-sub,now-bill(u,i.kw,i.gj)+Math.max(gen*.2,gen-units)*rate(k,i.res,i.exp),'About '+Math.round(gen)+' units a month. Subsidy used: '+money(sub)+'.',false);}}
+ if(!h.pv_capacity_wp)gridTie(units,i,now,add);
+ return {O,now,units};
+}
+function gridTie(units,i,now,add){
+ const k=Math.min(Math.floor(i.roof),Math.round(units*12/1350),6);
+ if(k<2)return;
+ const c=cat(k<=3?'HELIOS-GT-3K':'HELIOS-GT-5K'),gen=k*1350/12,sub=i.res?subsidy(k):0;
+ add(k+' kWp grid-tie solar, '+c.product_name,c.price_inr+k*cat('PV-KIT-1KW').price_inr-sub,now-bill(Math.max(0,units-gen),i.kw,i.gj)+Math.max(0,gen-units)*rate(k,i.res,i.exp),'Cuts the bill only. <b>Switches off in a power cut.</b> Subsidy used: '+money(sub)+'.',false);
+}
+function walkIn(i){
+ const units=Math.max(0,(i.bill-150*i.kw)/R),now=bill(units,i.kw,i.gj),O=[],add=(name,cost,save,gets,fix)=>O.push({name,cost,save,gets,fix});
+ add('Buy nothing new',0,0,'No spend. No backup added.',false);
+ const pure=cats=>D.catalogue.filter(c=>c.category===cats&&c.wave_type==='pure_sine'&&c.rated_w>=i.apps).sort((a,b)=>a.price_inr-b.price_inr)[0];
+ const pack=c=>{const n=c.system_voltage_v/12,b=cat('BAT-TUB-150');return {cost:n*b.price_inr,h:(n*b.usable_kwh*1000/i.apps).toFixed(1),n}};
+ if(i.apps){const u=pure('home_ups');
+  if(u){const b=pack(u);add(u.product_name+' + '+b.n+' x 150Ah battery',u.price_inr+b.cost,0,'About '+b.h+' h backup on your list.'+(+b.h*60<D.areas.find(a=>a.area===$('area').value).max_outage_mins?' Shorter than the longest cut recorded in this area.':''),true);}
+  const s=pure('solar_hybrid'),k=Math.min(Math.floor(i.roof),Math.max(1,Math.round(units*12/1350)));
+  if(s&&units&&k>=1&&s.max_pv_wp>=k*1000){const b=pack(s),gen=k*1350/12,sub=i.res?subsidy(k):0;
+   add(k+' kWp hybrid solar, '+s.product_name+' + battery',s.price_inr+b.cost+k*cat('PV-KIT-1KW').price_inr-sub,now-bill(Math.max(0,units-gen*.8),i.kw,i.gj)+Math.max(gen*.2,gen-units)*rate(k,i.res,i.exp),'Backup about '+b.h+' h, and a lower bill. Subsidy used: '+money(sub)+'.',false);}}
+ gridTie(units,i,now,add);
+ return {O,now,units};
+}
+function choose(h,O,budget){
+ if(h.diagnosed_issues.includes('CELL IMBALANCE'))return 'First ask for a free warranty and battery check (confirm cover and cost). Buy nothing until it is done.';
+ const ok=O.filter(o=>o.cost<=budget),fix=ok.filter(o=>o.fix).sort((a,b)=>a.cost-b.cost);
+ if(fix.length)return 'Start with: <b>'+fix[0].name+'</b> ('+money(fix[0].cost)+').'+(fix.length>1?' Then review: '+fix.slice(1).map(o=>o.name).join('; ')+'.':'');
+ const pay=ok.filter(o=>o.save>0&&o.cost/o.save<=96).sort((a,b)=>a.cost/a.save-b.cost/b.save);
+ if(pay.length)return 'Worth considering: <b>'+pay[0].name+'</b>.';
+ return O.some(o=>o.fix)?'The fix is above your budget. Reduce load on backup for now.':'<b>Buy nothing new.</b> Nothing here fixes a fault or pays back within 8 years.';
+}
+function draw(){
+ const w=$('id').value==='WALKIN',h=w?{model:'New customer',area:$('area').value,diagnosed_issues:'no device history',system_type:'new'}:H[$('id').value],i={bill:+$('bill').value,kw:+$('kw').value,budget:+$('budget').value,roof:+$('roof').value,exp:$('exp').value,res:$('res').checked,gj:$('gj').checked,apps:[...document.querySelectorAll('#apps input:checked')].reduce((s,e)=>s+ +e.value,0)};
+ $('now').textContent=h.model+' in '+h.area+'. Found: '+h.diagnosed_issues+'. Estimated use: '+Math.round((i.bill-150*i.kw)/R)+' units a month.';
+ if(h.system_type==='grid_tie_solar'){$('out').innerHTML='';$('pick').textContent='Grid-tie home with no battery: this tool does not size it. Ask an engineer.';return;}
+ const {O}=w?walkIn(i):options(h,i);
+ const a=D.areas.find(a=>a.area===h.area);
+ $('local').textContent=a.area+': '+a.avg_outage_hrs_yr+' outage hours and '+Math.round(a.avg_outage_events_yr)+' cuts a year on average; longest recorded '+a.max_outage_mins+' minutes ('+a.units+' units sampled).';
+ $('out').innerHTML='<tr><th>Option</th><th>You pay</th><th>Saves per month</th><th>Pays back in</th><th>5-year net</th><th>What you get</th></tr>'+O.map(o=>'<tr><td>'+o.name+(o.cost>i.budget?' (over budget)':'')+'</td><td>'+money(o.cost)+'</td><td>'+money(o.save)+'</td><td>'+(o.cost&&o.save>0?Math.ceil(o.cost/o.save)+(Math.ceil(o.cost/o.save)>1?' months':' month'):o.cost?'No bill saving':'-')+'</td><td>'+money(o.save*60-o.cost)+'</td><td>'+o.gets+'</td></tr>').join('');
+ $('pick').innerHTML=choose(h,O,i.budget);
+}
+function preset(){const w=$('id').value==='WALKIN',h=H[$('id').value];$('area').disabled=!w;
+ if(w){$('bill').value=4000;$('res').checked=true;draw();return;}
+ $('area').value=h.area;$('res').checked=h.area_type!=='Commercial';$('bill').value=Math.round((h.load_kwh_yr/12*R+450)/10)*10;draw();}
+fetch('fleet_summary.json').then(r=>r.json()).then(d=>{D=d;H=Object.fromEntries(d.households.map(h=>[h.device_id,h]));
+ const ids=[...d.featured_ids,...Object.keys(H).filter(k=>!d.featured_ids.includes(k)).sort()];
+ $('id').innerHTML='<option value="WALKIN">New walk-in customer</option>'+ids.map(k=>'<option>'+k+'</option>').join('');
+ $('area').innerHTML=d.areas.map(a=>'<option>'+a.area+'</option>').join('');
+ $('apps').innerHTML=Object.entries(APPS).map(([n,w],x)=>'<label><input type="checkbox" value="'+w+'"'+(x<3?' checked':'')+'> '+n+' ('+w+' W)</label>').join('');
+ $('id').onchange=preset;$('f').oninput=e=>{if(e.target.id!=='id')draw()};$('id').value='WALKIN';preset();
+}).catch(()=>$('now').textContent='Could not load fleet_summary.json. Open this page through GitHub Pages.');
+</script></body></html>
